@@ -158,8 +158,14 @@ class LzwStreamWrapper
 
             return;
         } elseif (function_exists('proc_open')) {
-            $process = proc_open($command, array(1 =>
-                fopen('php://memory', 'w')), $pipes);
+            $process = proc_open($command, array(1 => array('pipe', 'w')),
+                $pipes);
+            if ($process === false) {
+                $output = '';
+                $resultCode = -1;
+
+                return;
+            }
             $output = stream_get_contents($pipes[1]);
             fclose($pipes[1]);
             $resultCode = proc_close($process);
