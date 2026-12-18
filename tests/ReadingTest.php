@@ -32,6 +32,52 @@ class ReadingTest extends PhpUnitTestCase
     }
 
     /**
+     * File names must not depend on how the archive path is spelled (symlinked directory, relative path).
+     *
+     * @throws Exception
+     */
+    public function testFileNamesWithSymlinkedAndRelativePath()
+    {
+        $source = self::getArchivePath('fixtures.tar');
+        if (!UnifiedArchive::canOpen($source))
+            $this->markTestSkipped('tar is not supported with current system configuration');
+        if (!function_exists('symlink'))
+            $this->markTestSkipped('symlink() is not available');
+
+        $expected = [];
+        $this->flattenFilesList('', self::$fixtureContents, $expected);
+        $expected = array_keys($expected);
+        sort($expected);
+
+        $real_dir = $this->prepareTempFolder('ua-real-');
+        $link_dir = rtrim($this->prepareTempFolder('ua-link-'), '/');
+        $link = $link_dir . '/link';
+        copy($source, $real_dir . 'fixtures.tar');
+        if (!@symlink(rtrim($real_dir, '/'), $link)) {
+            $this->removeTempFolder($real_dir);
+            $this->removeTempFolder($link_dir);
+            $this->markTestSkipped('Could not create a symlink');
+        }
+
+        $cwd = getcwd();
+        try {
+            $names = UnifiedArchive::open($link . '/fixtures.tar')->getFileNames();
+            sort($names);
+            $this->assertEquals($expected, $names, 'File names via a symlinked directory');
+
+            chdir($real_dir);
+            $names = UnifiedArchive::open('fixtures.tar')->getFileNames();
+            sort($names);
+            $this->assertEquals($expected, $names, 'File names via a relative path');
+        } finally {
+            chdir($cwd);
+            unlink($link);
+            $this->removeTempFolder($real_dir);
+            $this->removeTempFolder($link_dir);
+        }
+    }
+
+    /**
      * @depends testOpen
      * @dataProvider getFixtures
      * @throws Exception
