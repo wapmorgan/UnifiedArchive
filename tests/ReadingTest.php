@@ -39,10 +39,12 @@ class ReadingTest extends PhpUnitTestCase
     public function testFileNamesWithSymlinkedAndRelativePath()
     {
         $source = self::getArchivePath('fixtures.tar');
-        if (!UnifiedArchive::canOpen($source))
+        if (!UnifiedArchive::canOpen($source)) {
             $this->markTestSkipped('tar is not supported with current system configuration');
-        if (!function_exists('symlink'))
+        }
+        if (!function_exists('symlink')) {
             $this->markTestSkipped('symlink() is not available');
+        }
 
         $expected = [];
         $this->flattenFilesList('', self::$fixtureContents, $expected);
