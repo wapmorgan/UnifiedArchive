@@ -127,7 +127,7 @@ class TarByPhar extends BasicExtensionDriver
     public function getArchiveInformation()
     {
         $information = new ArchiveInformation();
-        $stream_path_length = strlen('phar://'.$this->fileName.'/');
+        $stream_path_length = strlen('phar://'.$this->tar->getPath().'/');
         $information->compressedFilesSize = filesize($this->fileName);
         /**
          * @var string $i
@@ -151,7 +151,7 @@ class TarByPhar extends BasicExtensionDriver
     {
         $files = [];
 
-        $stream_path_length = strlen('phar://'.$this->fileName.'/');
+        $stream_path_length = strlen('phar://'.$this->tar->getPath().'/');
         foreach (new RecursiveIteratorIterator($this->tar) as $i => $file) {
             $files[] = substr($file->getPathname(), $stream_path_length);
         }
