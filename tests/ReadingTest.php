@@ -14,6 +14,17 @@ class ReadingTest extends PhpUnitTestCase
         $this->assertEquals($type, Formats::detectArchiveFormat($filename));
     }
 
+    public function testDetectArchiveTypeOfNonArchive()
+    {
+        $this->assertNull(Formats::detectArchiveFormat(__FILE__));
+        $this->assertNull(Formats::detectArchiveFormat('archive.unknown', false));
+    }
+
+    public function testOpenNonArchive()
+    {
+        $this->assertNull(UnifiedArchive::open(__FILE__));
+    }
+
     /**
      * @dataProvider getFixtures
      * @dataProvider getOneFileFixtures
